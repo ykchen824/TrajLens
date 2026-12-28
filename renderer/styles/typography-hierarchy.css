@@ -1,0 +1,462 @@
+/* ==========================================================================
+   TrajLens — Typography & Spatial Elevation Hierarchy
+   Harmonizes Apple HIG (macOS 26 Tahoe) type discipline & Liquid Glass chrome
+   with Google Material Design 3 tonal surface container layering.
+   - Single semantic type scale driven by tokens.css (--type-*, --fw-*)
+   - Strictly preserves pure content card backgrounds
+   - Strictly preserves 22px compact tool headers & zero center error badges
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Global Type Baseline & Weight Discipline
+   -------------------------------------------------------------------------- */
+body {
+  font-size: var(--type-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-regular);
+  color: var(--ink);
+}
+b,
+strong {
+  font-weight: var(--fw-semibold);
+}
+/* Enforce Apple HIG 10px minimum legibility floor on micro-labels */
+.kt-ext-badge,
+.kt-cite-sup,
+.kt-cl-delta,
+.kt-tcc-dur,
+.kt-tcc-test,
+.kt-fd-sid,
+.kt-tcc-sid,
+.kt-card-sid,
+.kt-card-ts,
+.count-badge,
+.qgh-count,
+.qi-steps {
+  font-size: var(--type-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--track-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   2. 3-Column Spatial, Concentric Radius & Z-Index Hierarchy
+   -------------------------------------------------------------------------- */
+.sidebar,
+.main-pane,
+.inspector-pane {
+  border-radius: var(--radius-sheet);
+}
+.main-pane {
+  background: var(--surface-canvas);
+}
+.inspector-pane {
+  background: var(--surface-inspector);
+}
+.modal,
+#settingsOverlay .settings-modal {
+  border-radius: var(--radius-modal);
+}
+.palette {
+  border-radius: var(--radius-modal);
+}
+#queueContextMenu,
+.popover.menu-surface,
+.k-hover-card {
+  border-radius: var(--radius-menu);
+}
+
+/* Unified Z-Index elevation ladder */
+.run-head.is-raw-compact,
+.ma-player-bar,
+.ledger-head,
+.insp-head {
+  z-index: var(--z-sticky);
+}
+.k-resizer,
+.k-minimap,
+.k-rail {
+  z-index: var(--z-chrome);
+}
+#queueContextMenu,
+.popover.menu-surface,
+.k-hover-card,
+.k-selection-bar {
+  z-index: var(--z-popover);
+}
+.overlay.modal-overlay,
+#settingsOverlay,
+#importOverlay,
+#trajEditorOverlay {
+  z-index: var(--z-modal);
+}
+#paletteOverlay {
+  z-index: var(--z-palette);
+}
+#toastRoot,
+.toast {
+  z-index: var(--z-toast);
+}
+
+/* --------------------------------------------------------------------------
+   3. Left Sidebar Navigation Typography (S3 Glass Chrome)
+   -------------------------------------------------------------------------- */
+.brand-name {
+  font-size: var(--type-title-md);
+  line-height: var(--lh-title-md);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-md);
+  color: var(--ink-strong);
+}
+.side-section-title {
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-label);
+  color: var(--ink-3);
+}
+.qgh-title {
+  font-size: var(--type-callout);
+  line-height: var(--lh-callout);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+}
+#queueList .queue-item .qi-title {
+  font-size: var(--type-callout);
+  line-height: var(--lh-callout);
+  font-weight: var(--fw-regular);
+  color: var(--ink);
+}
+#queueList .queue-item.is-selected .qi-title {
+  font-weight: var(--fw-medium);
+  color: var(--ink-strong);
+}
+.qgh-count,
+.count-badge,
+.qi-steps {
+  font-weight: var(--fw-regular);
+  color: var(--ink-4);
+}
+.sidebar-foot {
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  color: var(--ink-3);
+}
+
+/* --------------------------------------------------------------------------
+   4. Center Reading Canvas & 4-Level Tool Row Funnel (S1 Primary Sheet)
+   -------------------------------------------------------------------------- */
+.run-title,
+.rh-title {
+  font-size: var(--type-title-md);
+  line-height: var(--lh-title-md);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-md);
+  color: var(--ink-strong);
+}
+.kt-prose,
+.kt-card-body,
+.kt-user-content {
+  font-size: var(--type-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+.kt-prose .kt-h1 {
+  font-size: var(--type-title-md);
+  line-height: var(--lh-title-md);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-md);
+  color: var(--ink-strong);
+  margin: 14px 0 6px;
+}
+.kt-prose .kt-h2 {
+  font-size: calc(14px * var(--ui-scale));
+  line-height: 1.4;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+  margin: 12px 0 5px;
+}
+.kt-prose .kt-h3 {
+  font-size: var(--type-title-sm);
+  line-height: var(--lh-title-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-sm);
+  color: var(--ink-strong);
+  margin: 10px 0 4px;
+}
+.kt-card-author b {
+  font-size: var(--type-title-sm);
+  line-height: var(--lh-title-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-sm);
+  color: var(--ink-strong);
+}
+.kt-card-sid,
+.kt-card-ts,
+.kt-card-channel {
+  color: var(--ink-4);
+}
+
+/* 4-level Tool Call Row Information Funnel (keeps 22px compact headers) */
+.kt-tcc-name {
+  font-size: var(--type-callout);
+  font-weight: var(--fw-medium);
+  color: var(--ink-strong);
+}
+.kt-tcc-file {
+  font-size: var(--type-callout);
+  font-weight: var(--fw-medium);
+  color: var(--ink);
+}
+.kt-tcc-cmd {
+  font-size: var(--type-code-sm);
+  line-height: var(--lh-code-sm);
+  font-weight: var(--fw-regular);
+  color: var(--ink);
+}
+.kt-tcc-dir,
+.kt-tcc-target {
+  font-size: var(--type-label);
+  font-weight: var(--fw-regular);
+  color: var(--ink-3);
+}
+.kt-tcc-sid,
+.kt-tcc-dur,
+.kt-tcc-range,
+.kt-tg-range {
+  color: var(--ink-4);
+}
+.kt-tg-title {
+  font-size: var(--type-callout);
+  font-weight: var(--fw-regular);
+  color: var(--ink-2);
+}
+.kt-tg-title b {
+  font-weight: var(--fw-semibold);
+  color: var(--ink-strong);
+}
+.kt-tg-meta {
+  font-size: var(--type-label);
+  color: var(--ink-3);
+}
+
+/* Code, terminal & diff content typography */
+.kt-file-pre,
+.kt-term-pre,
+.kt-code-lines,
+.kt-diff-code {
+  font-size: var(--type-code);
+  line-height: var(--lh-code);
+}
+.kt-cln,
+.kt-diff-ln {
+  font-size: var(--type-caption);
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep micro badges compact while respecting 10px readability floor */
+.kt-ext-badge {
+  height: 16px;
+  padding: 0 4.5px;
+  font-weight: var(--fw-semibold);
+}
+.kt-cite-sup {
+  min-width: 15px;
+  height: 14px;
+  padding: 0 3px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Multi-Agent View Typography & Hierarchy
+   -------------------------------------------------------------------------- */
+.ma-pane-title {
+  font-size: var(--type-title-sm);
+  line-height: var(--lh-title-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-sm);
+  color: var(--ink-strong);
+}
+.ma-card-author b {
+  font-size: var(--type-title-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-sm);
+}
+.ma-card-body {
+  font-size: var(--type-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+.ma-card-ts,
+.ma-card-sid,
+.ma-card-channel {
+  font-size: var(--type-caption);
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.ma-roster-pill {
+  font-size: var(--type-label);
+  font-weight: var(--fw-medium);
+}
+
+/* --------------------------------------------------------------------------
+   6. Right Inspector Panel (S1-sub M3 Tonal Inset Hierarchy)
+   -------------------------------------------------------------------------- */
+.k-insp-sec-head {
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-label);
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.k-stat-tile {
+  background: var(--surface-container-low);
+  border-radius: var(--radius-card);
+  padding: 11px 13px;
+}
+.k-stat-tile span {
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  font-weight: var(--fw-medium);
+  color: var(--ink-3);
+}
+.k-stat-tile b {
+  font-size: var(--type-title-lg);
+  line-height: 1.18;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-lg);
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+.k-metrics-card,
+.k-insp-art-card {
+  background: var(--surface-container-low);
+  border-radius: var(--radius-card);
+}
+.k-metric-row span {
+  font-size: var(--type-callout);
+  line-height: var(--lh-callout);
+  color: var(--ink-3);
+}
+.k-metric-row b {
+  font-size: var(--type-callout);
+  line-height: var(--lh-callout);
+  font-weight: var(--fw-medium);
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+.k-insp-art-title {
+  font-size: var(--type-title-sm);
+  line-height: var(--lh-title-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-strong);
+}
+.k-insp-art-meta {
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  color: var(--ink-3);
+}
+.k-insp-art-preview {
+  font-size: var(--type-code-sm);
+  line-height: var(--lh-code-sm);
+  background: var(--surface-container);
+  border-radius: var(--radius-control);
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   7. Settings Center & Modals (macOS System Settings × M3 List Scale)
+   -------------------------------------------------------------------------- */
+#settingsOverlay .k-sg-page-head h1,
+#settingsOverlay .k-apps-page-head h1,
+.modal-head h2 {
+  font-size: var(--type-title-lg);
+  line-height: var(--lh-title-lg);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-title-lg);
+  color: var(--ink-strong);
+}
+#settingsOverlay .k-sg-page-head p,
+#settingsOverlay .k-apps-page-head p,
+.modal-sub {
+  font-size: var(--type-callout);
+  line-height: var(--lh-callout);
+  color: var(--ink-3);
+}
+#settingsOverlay .k-sg-head h2 {
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-label);
+  color: var(--ink-3);
+}
+#settingsOverlay .k-sg-label b {
+  font-size: var(--type-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-medium);
+  color: var(--ink-strong);
+}
+#settingsOverlay .k-sg-label small {
+  font-size: var(--type-callout);
+  line-height: var(--lh-callout);
+  color: var(--ink-3);
+}
+#settingsOverlay .k-sg-card {
+  border-radius: var(--radius-card);
+}
+#settingsOverlay .settings-nav-item {
+  font-size: var(--type-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-regular);
+  color: var(--ink-2);
+}
+#settingsOverlay .settings-nav-item.is-active {
+  font-weight: var(--fw-medium);
+}
+
+/* --------------------------------------------------------------------------
+   8. Spotlight Command Palette & Context Menus
+   -------------------------------------------------------------------------- */
+.palette-input-wrap input {
+  font-size: var(--type-title-md);
+  line-height: var(--lh-title-md);
+  font-weight: var(--fw-regular);
+  letter-spacing: -0.006em;
+  color: var(--ink-strong);
+}
+.pal-section-label {
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--track-label);
+  color: var(--ink-3);
+}
+.pal-title {
+  font-size: var(--type-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-medium);
+}
+.pal-sub {
+  font-size: var(--type-callout);
+  line-height: var(--lh-callout);
+  color: var(--ink-3);
+}
+.pal-side {
+  font-size: var(--type-label);
+  color: var(--ink-4);
+}
+#queueContextMenu .menu-item b {
+  font-size: var(--type-callout);
+  font-weight: var(--fw-regular);
+}
+#queueContextMenu .tl-menu-what__name {
+  font-size: var(--type-callout);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-strong);
+}
+#queueContextMenu .tl-menu-what__where {
+  font-size: var(--type-caption);
+  color: var(--ink-4);
+}

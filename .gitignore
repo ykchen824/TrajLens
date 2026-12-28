@@ -1,0 +1,26 @@
+.env
+.env.*
+trajlens.config.json
+node_modules/
+__pycache__/
+*.py[cod]
+hf_downloads/
+*_audit.jsonl
+trajlens_audit_results.*
+dist/
+build/backend-bin/
+build/pyinstaller-work/
+build/pyinstaller-spec/
+data/trajlens_workspace.db*
+data/_bench_tmp/
+data/hf/
+data/hf_*_trajectories.jsonl
+downloads/
+output/
+_backup/
+
+# 本地导入的会话记录（含个人会话内容与密钥，不入库）
+data/imported_sessions/
+
+# 本地缓存目录
+.cache/

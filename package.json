@@ -1,0 +1,68 @@
+{
+  "name": "trajlens",
+  "version": "0.1.0",
+  "description": "TrajLens — Electron desktop workbench for auditing AI agent trajectories with LangChain raven-1",
+  "author": "TrajLens Contributors",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "node scripts/dev.js",
+    "dev:devtools": "node scripts/dev.js --devtools",
+    "dev:web": "python scripts/dev_web.py",
+    "test": "python -m unittest discover -s backend/tests -v",
+    "test:all": "npm run test && python backend/raven_audit_harness.py --self-test && python backend/raven_audit_ui.py --self-test && node --check main.js && node --check preload.js && node --check renderer/i18n.js && node --check renderer/app.js && node --check scripts/dev.js",
+    "build:icon": "python scripts/generate_icon.py",
+    "build:backend": "python scripts/build_backend.py",
+    "build:dir": "electron-builder --win dir --x64",
+    "build:msi": "npm run build:icon && npm run build:backend && electron-builder --win msi --x64",
+    "build:msi:fast": "electron-builder --win msi --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "productName": "TrajLens",
+  "build": {
+    "appId": "com.trajlens.app",
+    "productName": "TrajLens",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "renderer/**/*",
+      "!**/.env",
+      "!**/.env.*",
+      "!**/trajlens.config.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/backend-bin/trajlens-backend",
+        "to": "backend-bin"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "msi",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "msi": {
+      "oneClick": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TrajLens",
+      "upgradeCode": "{6F4D8B9A-3C1E-4A2F-9D5E-8B7C2A1E4F30}"
+    }
+  }
+}

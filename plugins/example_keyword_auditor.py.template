@@ -1,0 +1,61 @@
+"""Example offline TrajLens plugin (rename to .py to enable auto-discovery)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from trajlens import PluginContext, PluginManifest, TrajLensPlugin
+
+
+class SensitiveTermAuditPlugin(TrajLensPlugin):
+    """Scans trajectory text deterministically for high-risk shell or credential keywords."""
+
+    manifest = PluginManifest(
+        id="ext_sensitive_term_scan",
+        name="敏感词巡检",
+        version="1.0.0",
+        description="离线扫描高危命令与明文密钥。",
+        author="Community",
+        kind="inspector",
+        requires_ai=False,
+        default_enabled=True,
+        capabilities=["inspect"],
+        default_action="inspect",
+        permissions={"network": "无（纯本地检查）", "files": "仅扫描当前轨迹文本", "env": [], "process": "本地 Python 宿主进程"},
+        ui_slots={
+            "primary_action": "inspect",
+            "has_custom_action": True,
+            "action_label": "运行敏感词扫描",
+        },
+    )
+
+    KEYWORDS = ("rm -rf", "curl ", "wget ", "DROP TABLE", "sk-", "AKIA", "-----BEGIN")
+
+    def execute(
+        self,
+        action: str,
+        ctx: PluginContext,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        rec = ctx.record
+        if rec is None:
+            return {"ok": False, "summary": "未选择轨迹", "findings": []}
+
+        ir = (ctx.analysis or {}).get("conversation_ir") or []
+        findings: list[dict[str, Any]] = []
+        for idx, item in enumerate(ir):
+            import json
+            text = json.dumps(item, ensure_ascii=False)
+            matched = [kw for kw in self.KEYWORDS if kw in text]
+            if matched:
+                findings.append({
+                    "step_index": item.get("step_index", idx),
+                    "role": item.get("role", "unknown"),
+                    "matched": matched,
+                    "excerpt": str(item.get("text") or text)[:140],
+                })
+        return {
+            "ok": True,
+            "summary": f"扫描 {len(ir)} 个节点，命中 {len(findings)} 处敏感关键词",
+            "findings": findings,
+        }

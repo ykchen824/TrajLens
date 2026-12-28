@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrajLens — Agent 轨迹审计工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='9' fill='%230f1115'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.8' fill='%23007aff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="audit.css" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="workbench-theme.css" />
+  <link rel="stylesheet" href="styles/multi-agent.css" />
+  <link rel="stylesheet" href="styles/macos-tahoe.css" />
+  <link rel="stylesheet" href="styles/typography-hierarchy.css" />
+  <script>
+    try {
+      var savedPrefs = JSON.parse(localStorage.getItem("trajlens.audit.v3") || "{}");
+      if (savedPrefs.theme === "dark" || savedPrefs.theme === "light") document.documentElement.dataset.theme = savedPrefs.theme;
+      if (savedPrefs.uiSize === "12" || savedPrefs.uiSize === "13" || savedPrefs.uiSize === "14" || savedPrefs.uiSize === "15") document.documentElement.dataset.uiSize = savedPrefs.uiSize;
+      if (savedPrefs.reduceMotion === "always") document.documentElement.dataset.reduceMotion = "always";
+      var qLang = new URLSearchParams(window.location.search).get("lang");
+      var lang = (qLang === "en" || qLang === "zh-CN") ? qLang : (localStorage.getItem("trajlens.uiLang.v1") || "zh-CN");
+      document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+      if (lang === "en") document.title = "TrajLens — Agent Trajectory Audit Workbench";
+    } catch (e) { /* ignore invalid local preferences */ }
+  </script>
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Left sidebar: primary views + persistent review queue -->
+    <aside class="sidebar" id="sidebar" aria-label="工作区侧栏">
+      <div class="sidebar-head">
+        <button class="brand" type="button" data-action="rail" data-rail="audit" title="返回轨迹查看" aria-label="TrajLens 轨迹查看">
+          <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="1" y="1" width="26" height="26" rx="8" fill="currentColor"/>
+            <circle cx="14" cy="14" r="6.8" fill="none" stroke="var(--brand-cut)" stroke-width="1.8"/>
+            <path d="M6.2 14h4.2M17.6 14h4.2" stroke="var(--brand-cut)" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="2.5" fill="var(--accent, #007aff)"/>
+          </svg>
+          <span class="brand-name">TrajLens</span>
+        </button>
+        <div class="sidebar-head-actions">
+          <div class="k-nav-history" role="group" aria-label="浏览历史">
+            <button id="navBackBtn" class="icon-btn xs" type="button" data-action="nav-back" title="后退 (Alt+←)" aria-label="后退" disabled><span data-icon="chev-l" data-size="13"></span></button>
+            <button id="navFwdBtn" class="icon-btn xs" type="button" data-action="nav-forward" title="前进 (Alt+→)" aria-label="前进" disabled><span data-icon="chev-r" data-size="13"></span></button>
+          </div>
+          <button class="icon-btn xs" type="button" data-action="toggle-sidebar" title="收起侧栏 ([)" aria-label="收起侧栏">
+            <span data-icon="panel-left" data-size="15"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="search-trigger side-search-trigger" type="button" data-action="open-palette" aria-label="打开全局搜索" title="命令与全局检索 (Ctrl K)">
+          <span data-icon="search" data-size="13"></span>
+          <span class="search-trigger-text">检索</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button class="import-pill-btn" type="button" data-action="open-import" title="导入轨迹 (Ctrl O)" aria-label="导入轨迹">
+          <span data-icon="plus" data-size="13"></span>
+          <span>导入</span>
+        </button>
+      </div>
+
+      <section class="queue-section" aria-label="轨迹列表">
+        <div class="side-section-head">
+          <span class="side-section-title">轨迹列表</span>
+          <div class="q-head-tools">
+            <button class="icon-btn xs queue-locate-btn" id="queueLocateBtn" type="button" data-action="locate-current-run" title="定位当前轨迹" aria-label="定位当前轨迹"><span data-icon="compass" data-size="13"></span></button>
+            <button class="queue-collapse-all-btn" id="queueCollapseAllBtn" type="button" data-action="toggle-all-queue-groups" title="全部收起" aria-label="全部收起"><span class="qca-label">全部收起</span></button>
+            <span id="queueTotal" class="count-badge">—</span>
+          </div>
+        </div>
+        <label class="queue-filter-box" for="queueSearchInput">
+          <span data-icon="search" data-size="12"></span>
+          <input id="queueSearchInput" type="text" placeholder="筛选轨迹…" autocomplete="off" spellcheck="false" aria-label="筛选轨迹列表" />
+          <button id="queueSearchClear" class="search-clear" type="button" data-action="clear-queue-search" aria-label="清除筛选" hidden><span data-icon="close" data-size="11"></span></button>
+        </label>
+        <div id="queueList" class="queue-list" role="tree" aria-label="轨迹列表"></div>
+      </section>
+
+      <footer class="sidebar-foot">
+        <div class="foot-line"><span class="status-dot" title="数据仅保存在本机工作区"></span><span id="storageEngineLabel" title="轨迹、书签与笔记仅保存在本机工作区">SQLite FTS</span><button class="icon-btn xs foot-help-btn" type="button" data-action="open-shortcuts" title="快捷键 (?)" aria-label="快捷键"><span data-icon="info" data-size="13"></span></button><button class="icon-btn xs foot-theme-btn theme-btn" type="button" data-action="toggle-theme" title="切换明暗主题" aria-label="切换明暗主题"><span class="theme-ico theme-light" data-icon="moon" data-size="13"></span><span class="theme-ico theme-dark" data-icon="sun" data-size="13"></span></button><button class="icon-btn xs foot-settings-btn" type="button" data-action="open-settings" title="设置" aria-label="打开设置"><span data-icon="settings" data-size="13"></span></button></div>
+      </footer>
+      <div id="sidebarResizer" class="k-resizer is-sidebar" role="separator" aria-orientation="vertical" title="拖拽调节侧栏宽度，双击复位"></div>
+    </aside>
+
+    <div class="shell">
+      <div class="workspace">
+        <main id="mainPane" class="main-pane">
+          <div id="viewRoot" class="view-root"></div>
+        </main>
+        <div id="inspectorResizer" class="k-resizer is-inspector" role="separator" aria-orientation="vertical" title="拖拽调节分析面板宽度，双击复位"></div>
+        <div id="inspectorBackdrop" class="inspector-backdrop" hidden data-action="close-inspector-drawer"></div>
+        <aside id="inspectorPane" class="inspector-pane" aria-label="分析面板"></aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command palette -->
+  <div id="paletteOverlay" class="overlay palette-overlay" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="全局搜索与命令">
+      <div class="palette-input-wrap">
+        <span data-icon="search" data-size="17"></span>
+        <input id="paletteInput" type="text" placeholder="搜索命令、轨迹、步骤或证据…" autocomplete="off" spellcheck="false" aria-label="搜索轨迹、步骤、证据或命令" />
+        <kbd>Esc</kbd>
+      </div>
+      <div id="paletteScopes" class="pal-scopes" role="tablist" aria-label="搜索作用域"></div>
+      <div id="paletteResults" class="palette-results"></div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+        <span class="palette-foot-right">范围：当前本地工作区</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import modal -->
+  <div id="importOverlay" class="overlay modal-overlay" hidden>
+    <div class="modal import-modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="importTitle">导入轨迹</h2>
+          <p class="modal-sub" id="importSub">支持单条轨迹、批量 JSON/JSONL、本地文件或目录、Hugging Face 数据集与远程 URL。</p>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-import" aria-label="关闭"><span data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="modal-body">
+        <div class="seg-tabs import-mode-tabs" role="tablist" aria-label="导入来源">
+          <button class="seg-tab is-active" type="button" role="tab" aria-selected="true" data-action="import-mode" data-mode="file">本地文件</button>
+          <button class="seg-tab" type="button" role="tab" aria-selected="false" data-action="import-mode" data-mode="paste">单条 / 粘贴</button>
+          <button class="seg-tab" type="button" role="tab" aria-selected="false" data-action="import-mode" data-mode="hf">Hugging Face</button>
+          <button class="seg-tab" type="button" role="tab" aria-selected="false" data-action="import-mode" data-mode="url">远程 URL</button>
+        </div>
+
+        <div class="import-panes">
+          <section class="import-pane" id="importPaneFile" data-pane="file" role="tabpanel">
+            <div class="import-drop" id="importDrop">
+              <span class="import-drop-ico" data-icon="upload" data-size="20"></span>
+              <div class="import-drop-text">
+                <strong id="importDropTitle">选择本地轨迹文件</strong>
+                <span id="importDropSub">可多选 .json / .jsonl / .traj / .txt / .log，自动识别单智能体与多智能体数据集（AutoGen / OpenAI Swarm / LangGraph / CrewAI / ChatDev / CAMEL / EIM-1 消息板）</span>
+              </div>
+              <button class="btn btn-outline btn-sm" type="button" id="importPickBtn" data-action="pick-import-file"><span data-icon="file-plus" data-size="14"></span><span id="importPickLabel">选择文件</span></button>
+              <input id="importFileInput" type="file" accept=".json,.jsonl,.traj,.txt,.log" multiple hidden />
+            </div>
+            <div id="importFileSummary" class="import-file-summary" hidden></div>
+
+            <div class="import-or"><span id="importOrPath">或指定本机文件 / 目录路径（适合大文件与压缩包）</span></div>
+            <div class="import-field">
+              <label class="import-label" for="importLocalPath" id="importLocalPathLabel">本地路径</label>
+              <input class="import-input" id="importLocalPath" type="text" spellcheck="false" placeholder="C:\traces\folder 或文件路径" />
+            </div>
+            <div class="import-inline-opts">
+              <label class="import-mini-label" for="importLocalLimit" id="importLocalLimitLabel">导入条数上限</label>
+              <input class="import-input import-num" id="importLocalLimit" type="number" value="100" min="1" max="2000" />
+              <span class="import-mini-hint" id="importLocalPathHint">支持目录递归读取与 .jsonl.gz；Parquet 需本机 pyarrow 或改用 HF 在线导入</span>
+            </div>
+            <div class="import-demo-row" style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--line-1);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span id="importDemoLabel" style="font-size:11.5px;color:var(--ink-3);">想直接体验 EIM-1 风格的多智能体交互回放？</span>
+              <button class="btn btn-outline btn-xs" id="importDemoBtn" type="button" data-action="import-sample-multiagent"><span data-icon="layers" data-size="12"></span> <span id="importDemoBtnText">导入多智能体示例 (EIM-1)</span></button>
+            </div>
+          </section>
+
+          <section class="import-pane" id="importPanePaste" data-pane="paste" role="tabpanel" hidden>
+            <div class="import-label-row">
+              <label class="import-label" for="importTextarea" id="importPasteLabel">粘贴轨迹 JSON / JSONL</label>
+              <span class="import-count-hint" id="importPasteCount">0 字符</span>
+            </div>
+            <textarea id="importTextarea" class="import-textarea" rows="9" spellcheck="false" placeholder='单条：{"messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}&#10;或直接消息数组：[{"role":"user","content":"..."},{"role":"assistant","content":"..."}]&#10;批量：JSON 数组，或每行一条 JSON（JSONL）'></textarea>
+            <div class="import-inline-opts">
+              <label class="import-mini-label" for="importPasteLimit" id="importPasteLimitLabel">导入条数上限</label>
+              <input class="import-input import-num" id="importPasteLimit" type="number" value="500" min="1" max="2000" />
+            </div>
+            <p class="import-desc" id="importPasteFormats">自动识别单智能体（Messages / ATIF / SWE-agent / ShareGPT / Claude Code / CodeBuddy CLI / Codex）与多智能体交互数据集（AutoGen / OpenAI Swarm / LangGraph / CrewAI / ChatDev / CAMEL / EIM-1 消息板 / 嵌套 subagents）。</p>
+          </section>
+
+          <section class="import-pane" id="importPaneHf" data-pane="hf" role="tabpanel" hidden>
+            <div class="import-field">
+              <label class="import-label" for="importHfDataset" id="importHfRepoLabel">数据集仓库（owner/name 或仓库链接）</label>
+              <div class="import-input-btn-row">
+                <input class="import-input mono" id="importHfDataset" type="text" spellcheck="false" placeholder="nebius/SWE-agent-trajectories 或 https://huggingface.co/datasets/..." />
+                <button class="btn btn-outline btn-sm" type="button" id="importHfDiscoverBtn" data-action="hf-discover-splits">查询与探测</button>
+              </div>
+              <div class="import-presets">
+                <span>快捷示例：</span>
+                <button class="import-chip" type="button" data-action="import-pick-hf-preset" data-dataset="UdeM-Mila-Subagents/swesmith-multi-agent-trajectories" data-limit="2">swesmith-multi-agent <i class="import-ma-pill">多智能体</i></button>
+                <button class="import-chip" type="button" data-action="import-pick-hf-preset" data-dataset="nebius/SWE-agent-trajectories" data-limit="5">nebius/SWE-agent</button>
+              </div>
+            </div>
+            <div class="import-hf-splits" id="importHfSplitsInfo"></div>
+            <div class="import-hf-schema" id="importHfSchemaInfo"></div>
+            <div class="import-grid">
+              <div class="import-field">
+                <label class="import-label" for="importHfConfig" id="importHfConfigLabel">Config</label>
+                <input class="import-input mono" id="importHfConfig" type="text" list="importHfConfigList" value="auto" />
+                <datalist id="importHfConfigList"></datalist>
+              </div>
+              <div class="import-field">
+                <label class="import-label" for="importHfSplit" id="importHfSplitLabel">Split</label>
+                <input class="import-input mono" id="importHfSplit" type="text" list="importHfSplitList" value="auto" />
+                <datalist id="importHfSplitList"></datalist>
+              </div>
+              <div class="import-field">
+                <label class="import-label" for="importHfColumn" id="importHfColumnLabel">轨迹列 Column</label>
+                <input class="import-input mono" id="importHfColumn" type="text" list="importHfColumnList" value="auto" />
+                <datalist id="importHfColumnList"></datalist>
+              </div>
+              <div class="import-field">
+                <label class="import-label" for="importHfLimit" id="importHfLimitLabel">导入条数</label>
+                <input class="import-input" id="importHfLimit" type="number" value="20" min="1" max="2000" />
+              </div>
+              <div class="import-field">
+                <label class="import-label" for="importHfOffset" id="importHfOffsetLabel">起始偏移 Offset</label>
+                <input class="import-input" id="importHfOffset" type="number" value="0" min="0" />
+              </div>
+            </div>
+            <details class="import-adv" id="importHfAdv">
+              <summary id="importHfAdvSummary">私有仓库 Token 与镜像地址（可选）</summary>
+              <div class="import-grid">
+                <div class="import-field">
+                  <label class="import-label" for="importHfToken" id="importHfTokenLabel">HF Token（不保存）</label>
+                  <input class="import-input" id="importHfToken" type="password" autocomplete="off" placeholder="hf_..." />
+                </div>
+                <div class="import-field">
+                  <label class="import-label" for="importHfBaseUrl" id="importHfBaseUrlLabel">Datasets Server 镜像（可选）</label>
+                  <input class="import-input mono" id="importHfBaseUrl" type="text" spellcheck="false" placeholder="https://datasets-server.huggingface.co" />
+                </div>
+              </div>
+            </details>
+            <p class="import-desc" id="importHfHint">无需安装 datasets 库，直接通过官方接口分页读取；对不含 Parquet 分片的文件树仓库自动回退到 Hub 目录流式拉取。</p>
+          </section>
+
+          <section class="import-pane" id="importPaneUrl" data-pane="url" role="tabpanel" hidden>
+            <div class="import-field">
+              <label class="import-label" for="importUrl" id="importUrlLabel">远程轨迹文件 URL</label>
+              <input class="import-input mono" id="importUrl" type="url" spellcheck="false" placeholder="https://huggingface.co/datasets/owner/repo/blob/main/train.jsonl" />
+            </div>
+            <div class="import-inline-opts">
+              <label class="import-mini-label" for="importUrlLimit" id="importUrlLimitLabel">导入条数上限</label>
+              <input class="import-input import-num" id="importUrlLimit" type="number" value="50" min="1" max="2000" />
+            </div>
+            <p class="import-desc" id="importUrlHint">支持 GitHub 与 Hugging Face 的 blob 链接（自动转为原始文件地址），以及 .json / .jsonl / .jsonl.gz / .traj 文件直链。</p>
+          </section>
+        </div>
+
+        <div id="importError" class="inline-error" hidden></div>
+        <div id="importBusy" class="import-busy" hidden><span class="k-import-dots-slot" id="importBusyDots"></span><span id="importBusyText">正在解析…</span><span class="import-busy-elapsed mono" id="importBusyElapsed"></span></div>
+        <div class="import-hint"><span data-icon="shield" data-size="14"></span><span id="importFootHint">导入的数据会保存到本机工作区数据库并追加到列表末尾，保留原始字段，刷新后不会丢失。</span></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" type="button" data-action="close-import">取消</button>
+        <button class="btn btn-primary btn-sm" type="button" id="importSubmitBtn" data-action="submit-import">解析并导入 <span data-icon="arrow-right" data-size="13"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts / help modal -->
+  <div id="shortcutsOverlay" class="overlay modal-overlay" hidden>
+    <div class="modal shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="shortcutsTitle">快捷键与阅读约定</h2>
+          <p class="modal-sub">轨迹查看中使用键盘快速移动与定位。</p>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-shortcuts" aria-label="关闭"><span data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="modal-body shortcuts-body">
+        <div class="shortcuts-grid">
+          <div class="shortcut-row"><span>全局搜索 / 命令面板</span><span><kbd>Ctrl</kbd><kbd>K</kbd></span></div>
+          <div class="shortcut-row"><span>聚焦步骤搜索</span><span><kbd>/</kbd></span></div>
+          <div class="shortcut-row"><span>选择下一步骤 / 上一步骤</span><span><kbd>J</kbd><kbd>K</kbd> 或 <kbd>↓</kbd><kbd>↑</kbd></span></div>
+          <div class="shortcut-row"><span>展开 / 收起当前步骤</span><span><kbd>Enter</kbd></span></div>
+          <div class="shortcut-row"><span>为当前步骤添加 / 移除书签</span><span><kbd>B</kbd></span></div>
+          <div class="shortcut-row"><span>切换步骤 / Raw JSON</span><span><kbd>R</kbd></span></div>
+          <div class="shortcut-row"><span>展开 / 收起侧栏</span><span><kbd>[</kbd></span></div>
+          <div class="shortcut-row"><span>显示 / 隐藏分析面板</span><span><kbd>I</kbd></span></div>
+          <div class="shortcut-row"><span>导入轨迹</span><span><kbd>Ctrl</kbd><kbd>O</kbd></span></div>
+          <div class="shortcut-row"><span>跳至下一 / 上一异常步骤</span><span><kbd>E</kbd><kbd>Shift E</kbd></span></div>
+          <div class="shortcut-row"><span>关闭浮层 / 打开本面板</span><span><kbd>Esc</kbd> / <kbd>?</kbd></span></div>
+        </div>
+        <div class="help-notes">
+          <h4>阅读约定</h4>
+          <p><strong>原始列表</strong>左侧按导入原顺序平铺展示原始轨迹标识，不抽取标题、不加分组、不做筛选或排序；查找轨迹可使用顶部 <kbd>Ctrl K</kbd> 命令面板。</p>
+          <p><strong>三栏分工</strong>左栏导入与列表，中栏阅读轨迹正文与原始消息，右栏「分析面板」提供插件分析与阅读笔记。</p>
+          <p><strong>#N</strong> 是步骤阅读编号，账本与 Raw JSON 同时标注对应的原始消息序号，便于回溯核对。</p>
+          <p><strong>插件</strong>承载全部 AI 辅助与专项分析能力。可在「插件」页启停、添加外部插件，或切换纯人工模式；关闭后对应入口与后端接口同时停用。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anchored menus (portal-positioned to escape overflow) -->
+  <div id="pluginAddMenu" class="popover menu-surface plugin-add-menu" role="menu" aria-label="添加插件方式" hidden>
+    <button class="menu-item" type="button" role="menuitem" data-action="open-plugin-editor" data-source="template"><span data-icon="file-plus" data-size="15"></span><span><b>新建插件</b><small>从官方 Python 模板开始</small></span></button>
+    <button class="menu-item" type="button" role="menuitem" data-action="open-plugin-editor" data-source="blank"><span data-icon="code" data-size="15"></span><span><b>空白离线插件</b><small>最小确定性检查骨架</small></span></button>
+    <button class="menu-item" type="button" role="menuitem" data-action="pick-plugin-file"><span data-icon="upload" data-size="15"></span><span><b>导入本地 .py 文件</b><small>语法与加载校验，失败回滚</small></span></button>
+    <div class="menu-sep"></div>
+    <button class="menu-item" type="button" role="menuitem" data-action="open-plugin-dir"><span data-icon="folder" data-size="15"></span><span><b>打开插件目录</b><small>放入 .py 文件自动发现</small></span></button>
+  </div>
+
+  <div id="inspectorPluginMenu" class="popover menu-surface insp-plugin-menu" role="menu" aria-label="插件贡献的分析视图" hidden></div>
+
+  <div id="queueContextMenu" class="popover menu-surface queue-ctx-menu" role="menu" aria-label="轨迹操作" hidden></div>
+
+  <input id="pluginPyFileInput" type="file" accept=".py,text/x-python" hidden />
+
+  <!-- Plugin source editor / install modal -->
+  <div id="pluginEditorOverlay" class="overlay modal-overlay" hidden>
+    <div class="modal plugin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="pluginEditorTitle">
+      <div class="modal-head">
+        <div><h2 id="pluginEditorTitle">新建插件</h2><p class="modal-sub">声明 manifest 与 UI 槽位；安装前进行语法检查与加载验证，失败自动回滚。</p></div>
+        <button class="icon-btn" type="button" data-action="close-plugin-editor" aria-label="关闭"><span data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="modal-body plugin-editor-body">
+        <div class="pe-file-row">
+          <label class="pe-filename"><span>文件名</span><input id="pluginEditorFilename" type="text" value="custom_offline_plugin.py" spellcheck="false" autocomplete="off" /></label>
+          <label class="pe-overwrite"><input id="pluginEditorOverwrite" type="checkbox" /><span>覆盖同名文件</span></label>
+          <button class="btn btn-outline btn-sm" type="button" data-action="pick-plugin-file"><span data-icon="upload" data-size="13"></span>从本地读取 .py</button>
+        </div>
+        <div class="pe-editor-wrap">
+          <div class="pe-editor-bar"><span><i class="py-dot"></i>Python · TrajLensPlugin</span><span id="pluginEditorStats">0 行</span></div>
+          <textarea id="pluginSourceInput" class="pe-source-input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="插件 Python 源码"></textarea>
+        </div>
+        <div id="pluginSlotPreview" class="pe-slot-preview" aria-live="polite"></div>
+        <div class="pe-trust-note"><span data-icon="shield" data-size="14"></span><span>外部 .py 插件在独立 Python 子进程 Worker 中执行并受超时保护，崩溃或死循环不会影响主工作台（无 OS 容器沙箱）。上方槽位预览由源码静态解析，安装后以实际加载的 manifest 为准；停用会同时裁剪 UI 槽位并对执行接口返回 403。</span></div>
+        <div id="pluginEditorError" class="inline-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm pe-template-btn" type="button" data-action="reset-plugin-template">恢复模板</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-action="close-plugin-editor">取消</button>
+        <button id="pluginEditorSubmit" class="btn btn-primary btn-sm" type="button" data-action="submit-plugin-source">校验并安装</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trajectory create / edit modal -->
+  <div id="trajEditorOverlay" class="overlay modal-overlay" hidden>
+    <div class="modal traj-editor-modal" role="dialog" aria-modal="true" aria-labelledby="trajEditorTitle">
+      <div class="modal-head">
+        <div><h2 id="trajEditorTitle">新建轨迹</h2><p class="modal-sub" id="trajEditorSub">创建或编辑本地工作区中的轨迹记录，自动识别单智能体与多智能体格式。</p></div>
+        <button class="icon-btn" type="button" data-action="close-traj-editor" aria-label="关闭"><span data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="modal-body traj-editor-body">
+        <div class="te-grid">
+          <label class="te-field"><span>轨迹名称</span><input id="trajEdName" type="text" placeholder="例如：my-agent-run-001" autocomplete="off" spellcheck="false" /></label>
+          <label class="te-field"><span>智能体 / 模型</span><input id="trajEdAgent" type="text" placeholder="custom / claude_code / multi_agent_board" autocomplete="off" spellcheck="false" /></label>
+          <label class="te-field"><span>来源标签</span><input id="trajEdSource" type="text" placeholder="manual:created" autocomplete="off" spellcheck="false" /></label>
+        </div>
+        <div class="te-editor-wrap">
+          <div class="te-bar">
+            <div class="te-bar-left" id="trajEdTplGroup">
+              <button class="te-tpl-btn" type="button" data-action="traj-ed-tpl" data-tpl="single">单智能体模板</button>
+              <button class="te-tpl-btn" type="button" data-action="traj-ed-tpl" data-tpl="multi">多智能体模板</button>
+            </div>
+            <div class="te-bar-mid">
+              <button class="te-tpl-btn" type="button" data-action="traj-ed-append" data-role="user">+ User</button>
+              <button class="te-tpl-btn" type="button" data-action="traj-ed-append" data-role="assistant">+ Assistant</button>
+              <button class="te-tpl-btn" type="button" data-action="traj-ed-format">格式化 JSON</button>
+            </div>
+            <span class="te-stats mono" id="trajEdStats">0 行</span>
+          </div>
+          <textarea id="trajEdJson" class="te-json-input mono" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="轨迹 JSON 内容"></textarea>
+        </div>
+        <div id="trajEdError" class="inline-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" type="button" data-action="close-traj-editor">取消</button>
+        <button id="trajEditorSubmit" class="btn btn-primary btn-sm" type="button" data-action="submit-traj-editor">创建并保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings modal: core settings vs plugin-contributed settings -->
+  <div id="settingsOverlay" class="overlay modal-overlay" hidden>
+    <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <aside class="settings-nav">
+        <div class="settings-nav-head"><h2 id="settingsModalTitle" class="k-settings-title">设置</h2></div>
+        <label class="k-settings-search" for="settingsSearchInput">
+          <span data-icon="search" data-size="13"></span>
+          <input id="settingsSearchInput" type="text" placeholder="搜索设置" autocomplete="off" spellcheck="false" aria-label="搜索设置" />
+          <kbd id="settingsSearchKbd" class="k-settings-kbd">Ctrl+F</kbd>
+          <button id="settingsSearchClear" class="search-clear" type="button" data-action="clear-settings-search" aria-label="清除搜索" hidden><span data-icon="close" data-size="11"></span></button>
+        </label>
+        <div id="settingsNavList" class="settings-nav-list"></div>
+      </aside>
+      <div class="settings-main">
+        <button class="k-settings-close" type="button" data-action="close-settings" aria-label="关闭设置"><span data-icon="close" data-size="16"></span></button>
+        <div id="settingsContent" class="settings-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="runHoverCard" class="k-hover-card" role="tooltip" hidden></div>
+  <div id="selectionBar" class="k-selection-bar" role="toolbar" aria-label="划词操作" hidden></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+  <script src="audit-engine.js"></script>
+  <script src="modules/store.js"></script>
+  <script src="modules/api.js"></script>
+  <script src="modules/turn-dots.js"></script>
+  <script src="modules/perf.js"></script>
+  <script src="modules/shell-interactions.js"></script>
+  <script src="modules/sidebar-interactions.js"></script>
+  <script src="modules/reading-interactions.js"></script>
+  <script src="modules/macos-motion.js"></script>
+  <script src="modules/multi-agent.js"></script>
+  <script src="workbench.js"></script>
+</body>
+</html>

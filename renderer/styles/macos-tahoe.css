@@ -1,0 +1,1121 @@
+/* ==========================================================================
+   TrajLens — macOS Tahoe (macOS 26) Liquid Glass & Spring Motion Layer
+   Golden rule:
+   - Liquid Glass translucency applies ONLY to the navigation & floating
+     control layer (sidebar shell, sticky toolbars, transport bar, modals,
+     settings sheet, command palette, menus, popovers, hover cards, toasts).
+   - Content layers (message bodies, tool cards, code blocks, diffs) keep
+     their crisp, optically pure standard theme surfaces.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Ambient Desktop Backdrop & Concentric Window Sheets
+   -------------------------------------------------------------------------- */
+.app {
+  background:
+    radial-gradient(960px 620px at 8% -6%, rgba(0, 122, 255, 0.055), transparent 62%),
+    radial-gradient(880px 560px at 96% 102%, rgba(94, 92, 230, 0.045), transparent 64%),
+    var(--bg-desk);
+}
+html[data-theme="dark"] .app {
+  background:
+    radial-gradient(960px 620px at 8% -6%, rgba(10, 132, 255, 0.095), transparent 62%),
+    radial-gradient(880px 560px at 96% 102%, rgba(94, 92, 230, 0.075), transparent 64%),
+    var(--bg-desk);
+}
+
+.sidebar {
+  margin: var(--sheet-gap, 8px) 0 var(--sheet-gap, 8px) var(--sheet-gap, 8px);
+  padding: 10px 10px 8px;
+  border-radius: var(--radius-card);
+  background: var(--glass-sidebar);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+  box-shadow: var(--glass-rim), var(--glass-sheet-shadow);
+  transition: opacity 200ms var(--spring-gentle), transform 260ms var(--spring-fluid);
+}
+.app.is-sidebar-hidden .sidebar {
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.workspace {
+  padding: var(--sheet-gap, 8px);
+}
+.main-pane,
+.inspector-pane {
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-sheet-shadow);
+  transition: box-shadow 220ms var(--spring-gentle);
+}
+.k-resizer::after {
+  width: 3px;
+  border-radius: 999px;
+  transition: background-color 180ms var(--spring-gentle), transform 200ms var(--spring-snappy);
+}
+.k-resizer:hover::after,
+.k-resizer.is-dragging::after {
+  background: color-mix(in srgb, var(--accent) 78%, transparent);
+  transform: translateX(-50%) scaleX(1.25);
+}
+
+/* --------------------------------------------------------------------------
+   2. Translucent Glass Sticky Bars (Navigation Layer)
+   -------------------------------------------------------------------------- */
+.run-head.is-raw-compact,
+.ma-player-bar,
+.ledger-head {
+  position: relative;
+  z-index: 8;
+  background: var(--glass-chrome) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 -0.5px 0 var(--line-1);
+}
+.sidebar-foot {
+  margin-top: auto;
+  padding: 8px 4px 2px;
+  border-top: 0.5px solid var(--line-1);
+}
+
+/* --------------------------------------------------------------------------
+   3. Capsule Controls, Toolbar Pills & Pointer Specular Sheen
+   -------------------------------------------------------------------------- */
+.btn,
+.import-pill-btn,
+.search-trigger,
+.ma-speed-btn,
+.kt-replay-btn,
+.k-selection-bar {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  transition:
+    transform 240ms var(--spring-snappy),
+    background-color 160ms var(--spring-gentle),
+    box-shadow 220ms var(--spring-gentle),
+    color 140ms ease,
+    border-color 160ms ease;
+}
+
+.btn::before,
+.import-pill-btn::before,
+.search-trigger::before,
+.ma-play-btn::before,
+.ma-speed-btn::before,
+.kt-replay-btn::before,
+.k-selection-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    96px circle at var(--mx, 50%) var(--my, 50%),
+    var(--glass-specular),
+    transparent 70%
+  );
+  transition: opacity 220ms var(--spring-gentle);
+  z-index: 0;
+}
+[data-specular="on"]::before {
+  opacity: 1;
+}
+.btn > *,
+.import-pill-btn > *,
+.search-trigger > *,
+.ma-speed-btn > *,
+.kt-replay-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+.btn:hover:not(:disabled),
+.import-pill-btn:hover:not(:disabled),
+.search-trigger:hover:not(:disabled) {
+  transform: translateY(-0.5px);
+}
+.btn:active:not(:disabled),
+.import-pill-btn:active:not(:disabled),
+.search-trigger:active:not(:disabled),
+.ma-speed-btn:active:not(:disabled),
+.kt-replay-btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.ma-tr-btn:active:not(:disabled),
+.queue-collapse-all-btn:active:not(:disabled) {
+  transform: scale(0.95);
+  transition-duration: 90ms;
+  transition-timing-function: var(--spring-press);
+}
+
+.btn-outline,
+.btn-secondary,
+.search-trigger,
+.import-pill-btn {
+  background: var(--glass-control);
+  box-shadow: var(--glass-rim-control);
+}
+.btn-outline:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.search-trigger:hover,
+.import-pill-btn:hover {
+  background: var(--glass-control-hover);
+  box-shadow: var(--glass-rim-control), 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 2px 8px -2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 14px -4px color-mix(in srgb, var(--accent) 52%, transparent);
+}
+
+.icon-btn,
+.ma-tr-btn {
+  border-radius: var(--radius-control);
+  transition: transform 220ms var(--spring-snappy), background-color 150ms var(--spring-gentle), color 140ms ease;
+}
+
+.k-nav-history {
+  border-radius: var(--radius-pill);
+  background: var(--glass-control);
+  box-shadow: var(--glass-rim-control);
+  padding: 2px;
+  gap: 1px;
+}
+.k-nav-history .icon-btn {
+  border-radius: var(--radius-pill);
+}
+
+/* Glossy circular macOS transport play button */
+.ma-play-btn {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 10px -2px rgba(0, 0, 0, 0.22);
+  transition: transform 260ms var(--spring-snappy), box-shadow 220ms var(--spring-gentle), background-color 160ms ease;
+}
+.ma-play-btn:hover {
+  transform: scale(1.06);
+  opacity: 1;
+}
+.ma-play-btn:active {
+  transform: scale(0.92);
+  transition-duration: 90ms;
+}
+.ma-play-btn.is-playing {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 0 0 4px color-mix(in srgb, var(--fox) 18%, transparent), 0 6px 16px -4px color-mix(in srgb, var(--fox) 48%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   4. macOS 26 Liquid-Gel Capsule Switches
+   -------------------------------------------------------------------------- */
+.pl-switch,
+html[data-theme="dark"] .pl-switch {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--switch-off);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: background-color 220ms var(--spring-gentle), box-shadow 220ms var(--spring-gentle);
+}
+.pl-switch.is-on,
+html[data-theme="dark"] .pl-switch.is-on {
+  background: var(--switch-on);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.pl-switch i,
+html[data-theme="dark"] .pl-switch i {
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.20), 0 0.5px 1px rgba(0, 0, 0, 0.14);
+  transition: transform 280ms var(--spring-snappy), width 180ms var(--spring-snappy);
+}
+.pl-switch:active i,
+html[data-theme="dark"] .pl-switch:active i {
+  width: 23px;
+}
+.pl-switch.is-on i,
+html[data-theme="dark"] .pl-switch.is-on i {
+  transform: translateX(16px);
+}
+.pl-switch.is-on:active i,
+html[data-theme="dark"] .pl-switch.is-on:active i {
+  transform: translateX(11px);
+}
+
+/* Checkbox-backed switch inside Settings / plugin forms */
+.k-switch-input {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--switch-off);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: background-color 220ms var(--spring-gentle);
+}
+.k-switch-input::after {
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.20), 0 0.5px 1px rgba(0, 0, 0, 0.14);
+  transition: transform 280ms var(--spring-snappy), width 180ms var(--spring-snappy);
+}
+.k-switch-input:checked {
+  background: var(--switch-on);
+}
+.k-switch-input:checked::after {
+  transform: translateX(16px);
+}
+.k-switch-input:active::after {
+  width: 23px;
+}
+.k-switch-input:checked:active::after {
+  transform: translateX(11px);
+}
+
+/* --------------------------------------------------------------------------
+   5. Liquid Glass Segmented Controls (Sliding Thumb)
+   -------------------------------------------------------------------------- */
+.seg-tabs:not(.ledger-filter-tabs),
+.ma-mode-seg {
+  position: relative;
+  border-radius: 999px !important;
+  padding: 3px !important;
+  background: var(--bg-subtle) !important;
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.07), inset 0 0 0 0.5px var(--line-1);
+}
+.seg-tabs:not(.ledger-filter-tabs) .seg-tab,
+.ma-mode-seg .ma-mode-btn {
+  position: relative;
+  z-index: 1;
+  border-radius: 999px !important;
+  transition: color 160ms var(--spring-gentle);
+}
+.seg-tabs.has-macos-thumb .seg-tab.is-active,
+.seg-tabs.has-macos-thumb .seg-tab[aria-selected="true"],
+.ma-mode-seg.has-macos-thumb .ma-mode-btn.is-active,
+.insp-tabs.has-macos-thumb .insp-tab.is-active,
+.insp-tabs.has-macos-thumb .insp-tab[aria-selected="true"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.insp-tabs {
+  position: relative;
+}
+.insp-tabs .insp-tab {
+  position: relative;
+  z-index: 1;
+}
+.macos-seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--glass-chrome-strong);
+  box-shadow: var(--glass-rim-control), 0 2px 6px -1px rgba(0, 0, 0, 0.11);
+  transform: translate3d(0, 0, 0);
+  transition: transform 320ms var(--spring-fluid), width 320ms var(--spring-fluid);
+  pointer-events: none;
+  z-index: 0;
+}
+.macos-seg-thumb.is-instant {
+  transition: none !important;
+}
+.insp-tabs .macos-seg-thumb {
+  top: 4px;
+  bottom: 4px;
+  border-radius: 9px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Liquid Glass Floating Surfaces (Modals, Settings, Palette, Menus, Toasts)
+   -------------------------------------------------------------------------- */
+@keyframes macosOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes macosSheetIn {
+  from { opacity: 0; transform: scale(0.95) translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+@keyframes macosPopIn {
+  from { opacity: 0; transform: scale(0.94) translate3d(0, 4px, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+@keyframes macosToastIn {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes macosExpandReveal {
+  from { opacity: 0; transform: translate3d(0, -4px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.overlay {
+  background: var(--mask);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  backdrop-filter: blur(8px) saturate(130%);
+}
+.overlay:not([hidden]) {
+  animation: macosOverlayIn 200ms var(--spring-gentle) both;
+}
+
+.modal,
+#settingsOverlay .settings-modal,
+.palette {
+  border-radius: 20px;
+  background: var(--glass-chrome-strong);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  backdrop-filter: blur(36px) saturate(190%);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+.palette {
+  border-radius: 18px;
+}
+.overlay:not([hidden]) .modal,
+.overlay:not([hidden]) .palette,
+#settingsOverlay:not([hidden]) .settings-modal {
+  animation: macosSheetIn 320ms var(--spring-fluid) both;
+}
+.macos-enter-replay {
+  animation: macosPopIn 220ms var(--spring-snappy) both !important;
+}
+
+#settingsOverlay .settings-nav {
+  background: var(--glass-sidebar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+#settingsOverlay .settings-nav-item {
+  border-radius: 9px;
+  transition: transform 200ms var(--spring-snappy), background-color 140ms var(--spring-gentle), color 140ms ease;
+}
+#settingsOverlay .settings-nav-item:active {
+  transform: scale(0.97);
+}
+#settingsOverlay .settings-nav-item.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+#settingsOverlay .settings-nav-item.is-active svg {
+  color: var(--accent);
+}
+#settingsOverlay .settings-content {
+  animation: macosExpandReveal 200ms var(--spring-gentle) both;
+}
+
+.popover.menu-surface,
+#queueContextMenu,
+.k-hover-card {
+  border-radius: 14px;
+  background: var(--glass-chrome-strong);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(32px) saturate(190%);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  transform-origin: top center;
+}
+.popover.menu-surface:not([hidden]),
+#queueContextMenu:not([hidden]),
+.k-hover-card:not([hidden]) {
+  animation: macosPopIn 220ms var(--spring-snappy) both;
+}
+
+.k-selection-bar {
+  background: var(--glass-chrome-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+.k-selection-bar:not([hidden]) {
+  animation: macosPopIn 220ms var(--spring-snappy) both;
+}
+
+.toast {
+  border-radius: 14px;
+  background: var(--glass-chrome-strong);
+  color: var(--ink-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  animation: macosToastIn 300ms var(--spring-fluid) both;
+}
+
+/* --------------------------------------------------------------------------
+   7. Optical Typography & Tabular Numerals
+   -------------------------------------------------------------------------- */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.count-badge,
+.qgh-count,
+.kt-tcc-sid,
+.kt-tcc-dur,
+.kt-tcc-range,
+.kt-card-sid,
+.kt-card-ts,
+.kt-tcc-count,
+.kt-fd-sid,
+.kt-cln,
+.kt-diff-ln,
+.kt-diff-stats,
+.kt-tg-range {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   8. Scroll-Edge Feathered Veil & Dynamic Header Elevation
+   -------------------------------------------------------------------------- */
+.main-pane[data-scrolled-top="true"] .run-head.is-raw-compact,
+.main-pane[data-scrolled-top="true"] .ma-player-bar,
+.main-pane[data-scrolled-top="true"] .ledger-head {
+  box-shadow: var(--glass-scroll-shadow);
+}
+.main-pane[data-scrolled-top="true"] .run-head.is-raw-compact::after,
+.main-pane[data-scrolled-top="true"] .ma-player-bar::after,
+.main-pane[data-scrolled-top="true"] .ledger-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  pointer-events: none;
+  background: var(--glass-scroll-veil);
+}
+.sidebar[data-scrolled-top="true"] .queue-filter-box {
+  box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.14), inset 0 0 0 0.5px var(--line-2);
+}
+.sidebar[data-scrolled-bottom="true"] .sidebar-foot {
+  border-top-color: var(--line-2);
+  box-shadow: 0 -6px 14px -10px rgba(15, 23, 42, 0.14);
+}
+.inspector-pane[data-scrolled-top="true"] .insp-head {
+  position: relative;
+  z-index: 6;
+  background: var(--glass-chrome);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--glass-scroll-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   9. Segmented Control Liquid-Glass Lens Swell & Tactile Press
+   -------------------------------------------------------------------------- */
+.macos-seg-thumb {
+  box-shadow: var(--glass-rim-refract), 0 2px 6px -1px rgba(0, 0, 0, 0.11);
+  transition:
+    transform 320ms var(--spring-fluid),
+    width 320ms var(--spring-fluid),
+    scale 200ms var(--spring-snappy),
+    box-shadow 180ms var(--spring-gentle);
+}
+.macos-seg-thumb.is-gliding {
+  scale: 1.03 1.08;
+  box-shadow: var(--glass-rim-refract), 0 4px 12px -2px rgba(0, 0, 0, 0.15);
+}
+.macos-seg-thumb.is-pressing {
+  scale: 0.97 0.94;
+}
+
+/* --------------------------------------------------------------------------
+   10. Capsule Search Fields, Form Controls & Liquid Glass Range Sliders
+   -------------------------------------------------------------------------- */
+.queue-filter-box,
+.k-settings-search {
+  border-radius: var(--radius-pill);
+  background: var(--glass-control);
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.06), inset 0 0 0 0.5px var(--line-1);
+  transition: box-shadow 180ms var(--spring-gentle), background-color 160ms var(--spring-gentle);
+}
+.queue-filter-box:focus-within,
+.k-settings-search:focus-within {
+  background: var(--glass-control-hover);
+  box-shadow: var(--tahoe-focus-ring), inset 0 0 0 0.5px var(--accent);
+}
+.search-clear {
+  border-radius: 999px;
+  transition: transform 180ms var(--spring-snappy), background-color 140ms ease;
+}
+.search-clear:active {
+  transform: scale(0.86);
+}
+
+#settingsOverlay .k-select-wrap,
+.modal input[type="text"],
+.modal input[type="password"],
+.modal input[type="url"],
+.modal input[type="number"],
+.modal textarea,
+#inspectorPane textarea {
+  border-radius: var(--radius-control);
+  transition: box-shadow 180ms var(--spring-gentle), border-color 160ms ease, background-color 160ms ease;
+}
+#settingsOverlay .k-select-wrap:focus-within,
+.modal input[type="text"]:focus,
+.modal input[type="password"]:focus,
+.modal input[type="url"]:focus,
+.modal input[type="number"]:focus,
+.modal textarea:focus,
+#inspectorPane textarea:focus {
+  outline: none;
+  box-shadow: var(--tahoe-focus-ring);
+}
+
+input[type="range"]:not(.ma-range) {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-2);
+  outline: none;
+}
+input[type="range"]:not(.ma-range)::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--glass-chrome-strong);
+  box-shadow: var(--glass-rim-refract), 0 2px 6px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  transition: width 180ms var(--spring-snappy), transform 180ms var(--spring-snappy), box-shadow 180ms ease;
+}
+input[type="range"]:not(.ma-range)::-webkit-slider-thumb:active {
+  width: 28px;
+  box-shadow: var(--glass-rim-refract), 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent), 0 3px 10px rgba(0, 0, 0, 0.20);
+}
+
+/* --------------------------------------------------------------------------
+   11. Context Menus, Popovers & Spotlight Command Palette
+   -------------------------------------------------------------------------- */
+#queueContextMenu,
+.popover.menu-surface {
+  padding: 5px;
+  box-shadow: var(--glass-rim-refract), var(--glass-shadow);
+}
+.menu-item {
+  border-radius: 8px;
+  padding: 6px 9px;
+  transition: background-color 120ms ease, color 120ms ease, transform 160ms var(--spring-snappy);
+}
+.menu-item:active {
+  transform: scale(0.985);
+}
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--tahoe-menu-hover-bg);
+  color: var(--tahoe-menu-hover-fg);
+}
+.menu-item:hover svg,
+.menu-item:hover b,
+.menu-item:hover small,
+.menu-item:focus-visible svg,
+.menu-item:focus-visible b,
+.menu-item:focus-visible small {
+  color: var(--tahoe-menu-hover-fg);
+}
+.queue-ctx-menu .menu-item.is-danger:hover,
+.queue-ctx-menu .menu-item.is-danger:focus-visible {
+  background: #ff3b30;
+  color: #ffffff;
+}
+html[data-theme="dark"] .queue-ctx-menu .menu-item.is-danger:hover,
+html[data-theme="dark"] .queue-ctx-menu .menu-item.is-danger:focus-visible {
+  background: #ff453a;
+  color: #ffffff;
+}
+.palette-item {
+  border-radius: 10px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.palette-item.is-active {
+  background: var(--tahoe-menu-hover-bg);
+  color: var(--tahoe-menu-hover-fg);
+}
+.palette-item.is-active svg,
+.palette-item.is-active small,
+.palette-item.is-active kbd {
+  color: rgba(255, 255, 255, 0.90);
+}
+
+/* --------------------------------------------------------------------------
+   12. macOS System Settings Grouped Cards & Close Button
+   -------------------------------------------------------------------------- */
+#settingsOverlay .k-sg-card {
+  border-radius: 14px;
+  box-shadow: var(--k-card-shadow);
+}
+#settingsOverlay .k-settings-close {
+  border-radius: 999px;
+  background: var(--glass-control);
+  box-shadow: var(--glass-rim-control);
+  transition: transform 200ms var(--spring-snappy), background-color 150ms ease, box-shadow 180ms ease;
+}
+#settingsOverlay .k-settings-close:hover {
+  background: var(--glass-control-hover);
+  box-shadow: var(--glass-rim-control), 0 3px 8px -2px rgba(15, 23, 42, 0.14);
+}
+#settingsOverlay .k-settings-close:active {
+  transform: scale(0.90);
+}
+
+/* --------------------------------------------------------------------------
+   13. Sidebar Selection, Micro-Motion & Disclosure Polish
+   -------------------------------------------------------------------------- */
+.q-tree-group-h,
+#queueList .queue-item {
+  border-radius: 9px !important;
+  transition: transform 200ms var(--spring-snappy), background-color 140ms var(--spring-gentle), color 140ms ease, box-shadow 160ms ease;
+}
+.q-tree-group-h:active,
+#queueList .queue-item:active {
+  transform: scale(0.985);
+}
+#queueList .queue-item.is-selected {
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.62), inset 0 0 0 0.5px var(--line-1) !important;
+}
+html[data-theme="dark"] #queueList .queue-item.is-selected {
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08) !important;
+}
+.k-sidebar-glide {
+  border-radius: 9px;
+  transition: transform 280ms var(--spring-fluid), height 240ms var(--spring-fluid), opacity 160ms ease;
+}
+
+.kt-tcc-body,
+.kt-ctx-body,
+.kt-thought-body,
+.kt-cluster-children,
+.kt-footprint-bar {
+  animation: macosExpandReveal 200ms var(--spring-gentle) both;
+}
+.kt-file-link,
+.kt-src-pill,
+.kt-cite-sup,
+.kt-focus-divider {
+  transition: transform 180ms var(--spring-snappy), color 140ms ease, box-shadow 160ms ease;
+}
+.kt-file-link:active,
+.kt-src-pill:active,
+.kt-cite-sup:active {
+  transform: scale(0.96);
+}
+.kt-tcc-chev,
+.kt-tg-chev,
+.kt-sys-chev,
+.q-tree-chev {
+  transition: transform 240ms var(--spring-snappy), opacity 140ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   14. Window Active / Inactive Dimming
+   -------------------------------------------------------------------------- */
+html[data-window-inactive="true"] .btn-primary,
+html[data-window-inactive="true"] #queueList .queue-item.is-selected,
+html[data-window-inactive="true"] #settingsOverlay .settings-nav-item.is-active {
+  filter: saturate(0.45);
+  opacity: 0.78;
+}
+html[data-window-inactive="true"] .sidebar,
+html[data-window-inactive="true"] .main-pane,
+html[data-window-inactive="true"] .inspector-pane {
+  box-shadow: 0 0 0 0.5px var(--line-1);
+}
+
+/* macOS System Blue Focus Ring */
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.search-trigger:focus-visible,
+.import-pill-btn:focus-visible,
+.seg-tab:focus-visible,
+.settings-nav-item:focus-visible,
+.kt-file-link:focus-visible,
+.kt-focus-divider:focus-visible {
+  outline: none;
+  box-shadow: var(--tahoe-focus-ring);
+}
+
+/* Subtle floating pill scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* --------------------------------------------------------------------------
+   15. Ground-Up Tahoe Surface & Control Rebuild
+   (Overrides legacy audit.css / workbench-theme.css specificity cleanly)
+   -------------------------------------------------------------------------- */
+
+/* 15A. Liquid Glass circular Play button (replaces harsh solid black/white disc) */
+.ma-play-btn,
+html[data-theme="light"] .ma-play-btn {
+  background: var(--glass-chrome-strong) !important;
+  color: var(--ink-strong) !important;
+  box-shadow: var(--glass-rim-refract), 0 3px 10px -2px rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="dark"] .ma-play-btn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  box-shadow: var(--glass-rim-refract), 0 4px 12px -2px rgba(0, 0, 0, 0.48) !important;
+}
+.ma-play-btn.is-playing,
+html[data-theme="dark"] .ma-play-btn.is-playing {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 0 0 4px var(--accent-soft), 0 6px 16px -4px color-mix(in srgb, var(--accent) 52%, transparent) !important;
+}
+
+/* 15B. Kill material underlines — rebuild Inspector & Multi-Agent tabs as Liquid Glass pills */
+.insp-tab.is-active::after,
+.insp-plugin-unit.is-active::after,
+.ma-side-tab.is-active::after {
+  display: none !important;
+  content: none !important;
+}
+.insp-tabs,
+.ma-side-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px !important;
+  margin: 4px 10px;
+  border-radius: 999px !important;
+  background: var(--bg-subtle) !important;
+  border-bottom: 0 !important;
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.07), inset 0 0 0 0.5px var(--line-1);
+}
+.insp-tabs {
+  margin: 0 !important;
+}
+.insp-head {
+  padding: 8px 12px !important;
+  gap: 8px !important;
+}
+.insp-tabs .insp-tab,
+.ma-side-tabs .ma-side-tab {
+  position: relative;
+  z-index: 1;
+  height: 26px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  border-bottom: 0 !important;
+  font-size: 11.5px !important;
+  white-space: nowrap;
+}
+.insp-tabs .macos-seg-thumb,
+.ma-side-tabs .macos-seg-thumb,
+.ma-msg-seg .macos-seg-thumb {
+  top: 3px !important;
+  bottom: 3px !important;
+  border-radius: 999px !important;
+  background: var(--glass-thumb-bg) !important;
+}
+.macos-seg-thumb {
+  background: var(--glass-thumb-bg) !important;
+}
+.ma-side-tabs.has-macos-thumb .ma-side-tab.is-active,
+.ma-msg-seg.has-macos-thumb button.is-active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 15C. True macOS 26 Tahoe 38x22px Liquid-Gel Capsule Switches inside Settings */
+#settingsOverlay .k-switch,
+#settingsOverlay .pl-switch,
+#settingsOverlay .k-switch-check,
+#settingsOverlay .k-switch-track {
+  width: 38px !important;
+  height: 22px !important;
+  border-radius: 999px !important;
+}
+#settingsOverlay .k-switch,
+#settingsOverlay .pl-switch,
+#settingsOverlay .k-switch-track {
+  background: var(--switch-off) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+}
+#settingsOverlay .k-switch[aria-checked="true"],
+#settingsOverlay .pl-switch.is-on,
+#settingsOverlay .k-switch-check > input:checked + .k-switch-track {
+  background: var(--switch-on) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+#settingsOverlay .k-switch::after,
+#settingsOverlay .pl-switch > i,
+#settingsOverlay .k-switch-track::after {
+  top: 2px !important;
+  left: 2px !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.20), 0 0.5px 1px rgba(0, 0, 0, 0.14) !important;
+  transition: transform 280ms var(--spring-snappy), width 180ms var(--spring-snappy) !important;
+}
+#settingsOverlay .k-switch[aria-checked="true"]::after,
+#settingsOverlay .pl-switch.is-on > i,
+#settingsOverlay .k-switch-check > input:checked + .k-switch-track::after {
+  transform: translateX(16px) !important;
+}
+#settingsOverlay .k-switch:active::after,
+#settingsOverlay .pl-switch:active > i,
+#settingsOverlay .k-switch-check:active .k-switch-track::after {
+  width: 23px !important;
+}
+#settingsOverlay .k-switch[aria-checked="true"]:active::after,
+#settingsOverlay .pl-switch.is-on:active > i,
+#settingsOverlay .k-switch-check:active > input:checked + .k-switch-track::after {
+  transform: translateX(11px) !important;
+}
+
+/* 15D. Kill double dropdown arrows inside Settings <select> */
+#settingsOverlay .k-select-wrap {
+  border-radius: 9px !important;
+  background: var(--glass-control) !important;
+  box-shadow: var(--glass-rim-control) !important;
+}
+#settingsOverlay .k-select-wrap > select,
+#settingsOverlay .settings-field select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: none !important;
+}
+#settingsOverlay .k-select-wrap > select::-ms-expand,
+#settingsOverlay .settings-field select::-ms-expand {
+  display: none !important;
+}
+#settingsOverlay .k-select-wrap > select::picker-icon,
+#settingsOverlay .settings-field select::picker-icon {
+  display: none !important;
+}
+
+/* 15E. Settings Appearance, Models & Apps polish */
+#settingsOverlay .k-theme-card {
+  border-radius: 14px !important;
+  border-width: 0 !important;
+  box-shadow: var(--k-card-shadow) !important;
+  transition: box-shadow 180ms var(--spring-gentle), transform 200ms var(--spring-snappy) !important;
+}
+#settingsOverlay .k-theme-card.is-active {
+  box-shadow: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--accent) !important;
+}
+#settingsOverlay .k-theme-preview {
+  border-radius: 9px !important;
+}
+#settingsOverlay .k-provider-btn,
+#settingsOverlay .k-preset-item {
+  border-radius: 11px !important;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 0.5px var(--line-1);
+  transition: background-color 140ms ease, box-shadow 160ms ease, transform 180ms var(--spring-snappy);
+}
+#settingsOverlay .k-provider-btn:hover,
+#settingsOverlay .k-preset-item:hover {
+  background: var(--glass-control-hover);
+  box-shadow: var(--glass-rim-control), 0 2px 8px -3px rgba(15, 23, 42, 0.12);
+  transform: translateY(-0.5px);
+}
+#settingsOverlay .k-app-card {
+  border-radius: 14px !important;
+  justify-content: space-between;
+}
+#settingsOverlay .k-app-path {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  border-radius: 7px !important;
+}
+#settingsOverlay .k-app-foot {
+  flex-wrap: nowrap !important;
+}
+
+/* 15F. Import Modal — full-width balanced tabs & natural sheet height */
+.import-mode-tabs {
+  display: flex !important;
+  gap: 2px !important;
+  width: 100% !important;
+}
+.import-mode-tabs .seg-tab {
+  flex: 1 1 0 !important;
+  min-width: 0;
+  justify-content: center;
+}
+.import-modal {
+  height: auto !important;
+  max-height: 86vh !important;
+}
+.import-modal .import-drop {
+  border-radius: 14px !important;
+  border: 1px dashed var(--line-3) !important;
+  background: var(--bg-subtle) !important;
+}
+
+/* 15G. Spotlight Command Palette — Liquid Glass + System Blue selection */
+.palette {
+  border-radius: 20px !important;
+  background: var(--glass-chrome-strong) !important;
+  -webkit-backdrop-filter: blur(42px) saturate(200%) !important;
+  backdrop-filter: blur(42px) saturate(200%) !important;
+  box-shadow: var(--glass-rim-refract), var(--glass-shadow) !important;
+}
+.pal-scope {
+  border-radius: 999px !important;
+  padding: 2px 9px !important;
+}
+.palette-results {
+  scrollbar-width: thin;
+}
+.pal-item {
+  border-radius: 10px !important;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.pal-item.is-active,
+.pal-item:hover {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
+.pal-item.is-active *,
+.pal-item:hover * {
+  color: #ffffff !important;
+}
+
+/* 15H. Context Menu — full-width stacked header + Liquid Glass + System Blue hover */
+#queueContextMenu {
+  border-radius: 14px !important;
+  background: var(--glass-chrome-strong) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(200%) !important;
+  backdrop-filter: blur(38px) saturate(200%) !important;
+  box-shadow: var(--glass-rim-refract), var(--glass-shadow) !important;
+  padding: 5px !important;
+}
+#queueContextMenu .tl-menu-what {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  padding: 6px 9px 7px !important;
+}
+#queueContextMenu .tl-menu-what__name,
+#queueContextMenu .tl-menu-what__where {
+  max-width: 100% !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#queueContextMenu .menu-item:hover,
+#queueContextMenu .menu-item:focus-visible {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
+#queueContextMenu .menu-item:hover svg,
+#queueContextMenu .menu-item:hover b,
+#queueContextMenu .menu-item:focus-visible svg,
+#queueContextMenu .menu-item:focus-visible b {
+  color: #ffffff !important;
+}
+#queueContextMenu .menu-item.is-danger:hover,
+#queueContextMenu .menu-item.is-danger:focus-visible {
+  background: #ff3b30 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] #queueContextMenu .menu-item.is-danger:hover,
+html[data-theme="dark"] #queueContextMenu .menu-item.is-danger:focus-visible {
+  background: #ff453a !important;
+  color: #ffffff !important;
+}
+
+/* 15I. Inspector inset grouped surfaces (soft Tahoe cards, no harsh borders) */
+.k-stat-card,
+.k-stat-tile,
+.k-metrics-card,
+.k-art-card,
+.k-insp-art-card,
+.pp-card {
+  border-radius: 12px !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 0.5px var(--line-1) !important;
+}
+.k-insp-art-head .k-ier-sid {
+  color: var(--accent-ink) !important;
+}
+
+/* --------------------------------------------------------------------------
+   16. Reduced Motion Respect
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .overlay:not([hidden]),
+  .overlay:not([hidden]) .modal,
+  .overlay:not([hidden]) .palette,
+  #settingsOverlay:not([hidden]) .settings-modal,
+  .popover.menu-surface:not([hidden]),
+  #queueContextMenu:not([hidden]),
+  .k-hover-card:not([hidden]),
+  .k-selection-bar:not([hidden]),
+  .toast,
+  .kt-tcc-body,
+  .kt-ctx-body,
+  .kt-thought-body,
+  .kt-cluster-children,
+  .kt-footprint-bar,
+  .macos-enter-replay {
+    animation: none !important;
+  }
+  .macos-seg-thumb,
+  .pl-switch i,
+  .k-switch-input::after,
+  .btn,
+  .icon-btn,
+  .ma-play-btn,
+  .k-sidebar-glide,
+  .kt-file-link,
+  .kt-src-pill,
+  .kt-cite-sup,
+  .kt-focus-divider,
+  .menu-item,
+  input[type="range"]:not(.ma-range)::-webkit-slider-thumb {
+    transition: none !important;
+  }
+  .macos-seg-thumb.is-gliding,
+  .macos-seg-thumb.is-pressing {
+    scale: none !important;
+  }
+  [data-specular="on"]::before {
+    opacity: 0 !important;
+  }
+}
+:root[data-reduce-motion="always"] .macos-seg-thumb.is-gliding,
+:root[data-reduce-motion="always"] .macos-seg-thumb.is-pressing {
+  scale: none !important;
+}
+:root[data-reduce-motion="always"] [data-specular="on"]::before {
+  opacity: 0 !important;
+}

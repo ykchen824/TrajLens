@@ -1,0 +1,385 @@
+/* ==========================================================================
+   TrajLens — Single Source of Truth Design Tokens
+   TrajLens design token and theme architecture:
+   - Weight-pinned Platform Chinese font face
+   - Non-inherited @property layout variables (prevents whole-window restyle)
+   - Motion scale honoring prefers-reduced-motion
+   - Semantic Light & Dark palette tokens
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Platform Chinese weight pinning
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Platform Chinese';
+  font-weight: 300 449;
+  src:
+    local('PingFang SC Regular'), local('PingFangSC-Regular'), local('Microsoft YaHei'),
+    local('MicrosoftYaHei'), local('Noto Sans CJK SC Regular'), local('NotoSansCJKsc-Regular');
+}
+@font-face {
+  font-family: 'Platform Chinese';
+  font-weight: 450 549;
+  src:
+    local('PingFang SC Medium'), local('PingFangSC-Medium'), local('Microsoft YaHei'),
+    local('MicrosoftYaHei'), local('Noto Sans CJK SC Medium'), local('NotoSansCJKsc-Medium');
+}
+@font-face {
+  font-family: 'Platform Chinese';
+  font-weight: 550 700;
+  src:
+    local('PingFang SC Semibold'), local('PingFangSC-Semibold'), local('Microsoft YaHei Bold'),
+    local('MicrosoftYaHei-Bold'), local('Noto Sans CJK SC Bold'), local('NotoSansCJKsc-Bold');
+}
+
+/* --------------------------------------------------------------------------
+   2. Registered non-inherited shell width properties
+   -------------------------------------------------------------------------- */
+@property --side-w {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 248px;
+}
+@property --insp-w {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 368px;
+}
+@property --motion-scale {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* --------------------------------------------------------------------------
+   3. Design Tokens (Light)
+   -------------------------------------------------------------------------- */
+:root,
+html[data-theme="light"] {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Platform Chinese", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Platform Chinese", "PingFang SC", "Microsoft YaHei", monospace;
+
+  --ui-px: 13px;
+  --ui-scale: 1;
+  --kt-thread-max-w: 820px;
+
+  /* Motion */
+  --motion-scale: 1;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring-snappy: cubic-bezier(0.22, 1.24, 0.36, 1);
+  --spring-fluid: cubic-bezier(0.25, 1.08, 0.32, 1);
+  --spring-gentle: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-press: cubic-bezier(0.32, 0, 0.24, 1);
+  --duration-fast: calc(140ms * var(--motion-scale));
+  --duration-base: calc(180ms * var(--motion-scale));
+  --duration-slow: calc(260ms * var(--motion-scale));
+
+  /* Semantic Type Scale (Apple HIG macOS × Material Design 3) */
+  --type-title-lg: calc(20px * var(--ui-scale));
+  --lh-title-lg: 1.3;
+  --track-title-lg: -0.022em;
+  --type-title-md: calc(15px * var(--ui-scale));
+  --lh-title-md: 1.38;
+  --track-title-md: -0.014em;
+  --type-title-sm: calc(13px * var(--ui-scale));
+  --lh-title-sm: 1.38;
+  --track-title-sm: -0.008em;
+  --type-body: calc(13px * var(--ui-scale));
+  --lh-body: 1.54;
+  --track-body: 0;
+  --type-callout: calc(12px * var(--ui-scale));
+  --lh-callout: 1.42;
+  --track-callout: 0;
+  --type-label: calc(11px * var(--ui-scale));
+  --lh-label: 1.36;
+  --track-label: 0.01em;
+  --type-caption: calc(10px * var(--ui-scale));
+  --lh-caption: 1.4;
+  --track-caption: 0.015em;
+  --type-code: calc(12px * var(--ui-scale));
+  --lh-code: 1.5;
+  --type-code-sm: calc(11px * var(--ui-scale));
+  --lh-code-sm: 1.38;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* Layout geometry (macOS Tahoe concentric radii) */
+  --sheet-gap: 8px;
+  --radius-sheet: 18px;
+  --radius-modal: 20px;
+  --radius-menu: 14px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+
+  /* Unified Z-Index elevation ladder */
+  --z-base: 1;
+  --z-sticky: 10;
+  --z-chrome: 20;
+  --z-popover: 40;
+  --z-modal: 60;
+  --z-palette: 70;
+  --z-toast: 80;
+
+  /* Liquid Glass material tokens (navigation & floating chrome only) */
+  --glass-chrome: rgba(255, 255, 255, 0.74);
+  --glass-chrome-strong: rgba(255, 255, 255, 0.80);
+  --glass-sidebar: rgba(246, 247, 250, 0.74);
+  --glass-thumb-bg: rgba(255, 255, 255, 0.94);
+  --glass-control: rgba(255, 255, 255, 0.62);
+  --glass-control-hover: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.82), inset 0 -0.5px 0 rgba(0, 0, 0, 0.04);
+  --glass-rim-refract: inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -0.5px 0 rgba(0, 0, 0, 0.06), inset 0 0 0 0.5px rgba(255, 255, 255, 0.55);
+  --glass-rim-control: inset 0 1px 0 rgba(255, 255, 255, 0.90), inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --glass-scroll-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.16), inset 0 -0.5px 0 var(--line-2);
+  --glass-scroll-veil: linear-gradient(to bottom, rgba(255, 255, 255, 0.58), transparent);
+  --tahoe-menu-hover-bg: var(--accent);
+  --tahoe-menu-hover-fg: #ffffff;
+  --glass-specular: rgba(255, 255, 255, 0.72);
+  --glass-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.16), 0 2px 8px -2px rgba(15, 23, 42, 0.07);
+  --glass-sheet-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 8px 24px -10px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --tahoe-focus-ring: 0 0 0 3.5px rgba(0, 122, 255, 0.28);
+
+  /* Surfaces */
+  --bg-desk: #f8f8f8;
+  --bg-sidebar: #f8f8f8;
+  --bg-base: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-subtle: #f4f4f5;
+  --bg-muted: #efeff1;
+  --seg-active: #ffffff;
+  --bg-code: #f5f5f7;
+  --bg-code-head: #eeeef1;
+  --code-block-border: rgba(0, 0, 0, 0.06);
+  --report-paper: #ffffff;
+
+  /* Interactive washes */
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-active: rgba(0, 0, 0, 0.075);
+  --bg-selected: rgba(0, 0, 0, 0.055);
+
+  /* M3 Tonal Surface Roles (Light) */
+  --surface-desk: var(--bg-desk);
+  --surface-canvas: #ffffff;
+  --surface-inspector: #fbfbfc;
+  --surface-container-low: #f6f6f8;
+  --surface-container: #f2f2f5;
+  --surface-container-high: #ebebef;
+
+  /* Stepped neutral inks (WCAG AA calibrated 4-tier ladder) */
+  --ink-strong: #1d1d1f;
+  --ink: #2c2c2e;
+  --ink-2: #48484a;
+  --ink-3: #636366;
+  --ink-4: #737377;
+  --ink-5: #86868b;
+
+  /* Hairlines */
+  --line-1: rgba(0, 0, 0, 0.06);
+  --line-2: rgba(0, 0, 0, 0.09);
+  --line-3: rgba(0, 0, 0, 0.13);
+  --line-4: rgba(0, 0, 0, 0.18);
+
+  /* macOS system blue */
+  --accent: #007aff;
+  --accent-hover: #0066d6;
+  --accent-ink: #0062cc;
+  --accent-soft: rgba(0, 122, 255, 0.11);
+  --accent-softer: rgba(0, 122, 255, 0.06);
+  --accent-line: rgba(0, 122, 255, 0.28);
+
+  /* Soft-blue primary button */
+  --primary-bg: rgba(0, 122, 255, 0.12);
+  --primary-fg: #0062cc;
+  --primary-hover: rgba(0, 122, 255, 0.18);
+
+  /* Liquid-gel pill switch */
+  --switch-on: #34c759;
+  --switch-off: rgba(120, 120, 128, 0.24);
+
+  /* Unified Apple System Blue brand & active indicator */
+  --fox: #007aff;
+  --fox-dot: #007aff;
+  --fox-ink: #0062cc;
+  --fox-soft: rgba(0, 122, 255, 0.11);
+  --fox-selection: rgba(0, 122, 255, 0.18);
+  --edit-ring: #007aff;
+
+  /* Folder blue */
+  --folder-blue: #1a8cf0;
+
+  /* Semantics */
+  --green: #2e7550;
+  --green-live: #22a06b;
+  --green-soft: #eaf1ed;
+  --green-line: rgba(46, 117, 80, 0.24);
+  --amber: #936600;
+  --amber-soft: #f9f6f0;
+  --amber-line: rgba(147, 102, 0, 0.24);
+  --red: #ac3b2d;
+  --red-soft: #faf3f2;
+  --red-line: #f0dcd9;
+
+  /* Overlays & tooltips */
+  --brand-cut: #f8f8f8;
+  --toast-bg: #ffffff;
+  --toast-fg: #383838;
+  --toast-action: #0a59cc;
+  --tooltip-bg: #1f1f1f;
+  --tooltip-fg: #ffffff;
+  --mask: rgba(16, 22, 30, 0.30);
+  --menu-fill: #ffffff;
+  --hl-bg: rgba(0, 122, 255, 0.14);
+
+  /* Shadows */
+  --k-sheet-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --k-card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 1px 1px -1px rgba(0, 0, 0, 0.10), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --k-card-shadow-hover: 0 0 0 0.5px rgba(0, 0, 0, 0.11), 0 2px 6px -1px rgba(0, 0, 0, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --k-seg-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.05);
+  --shadow-pop: 0 0 0 0.5px rgba(0, 0, 0, 0.10), 0 12px 28px -10px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-modal: inset 0 0 0 0.5px rgba(0, 0, 0, 0.10), 0 24px 64px -16px rgba(0, 0, 0, 0.24), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --k-toast-shadow: 0 0 0 1px rgba(0, 0, 0, 0.10), 0 12px 32px rgba(0, 0, 0, 0.14);
+
+  /* Scrollbars */
+  --scroll-thumb: rgba(0, 0, 0, 0.16);
+  --scroll-thumb-hover: rgba(0, 0, 0, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   4. Design Tokens (Dark)
+   -------------------------------------------------------------------------- */
+html[data-theme="dark"] {
+  --bg-desk: #0e0e10;
+  --bg-sidebar: #0e0e10;
+  --bg-base: #141416;
+  --bg-surface: #212124;
+  --bg-raised: #2a2a2d;
+  --bg-subtle: #1c1c20;
+  --bg-muted: #26262a;
+  --seg-active: #2e2e33;
+  --bg-code: #1b1b1f;
+  --bg-code-head: #222227;
+  --code-block-border: rgba(255, 255, 255, 0.06);
+  --report-paper: #141416;
+
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.10);
+  --bg-selected: rgba(255, 255, 255, 0.08);
+
+  /* M3 Tonal Surface Roles (Dark) */
+  --surface-desk: #0e0e10;
+  --surface-canvas: #141416;
+  --surface-inspector: #18181b;
+  --surface-container-low: #1c1c20;
+  --surface-container: #222227;
+  --surface-container-high: #2a2a30;
+
+  /* Stepped neutral inks (Dark, WCAG AA calibrated) */
+  --ink-strong: #f5f5f7;
+  --ink: #e5e5ea;
+  --ink-2: #c7c7cc;
+  --ink-3: #aeaeb2;
+  --ink-4: #8e8e93;
+  --ink-5: #727278;
+
+  --line-1: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.11);
+  --line-3: rgba(255, 255, 255, 0.15);
+  --line-4: rgba(255, 255, 255, 0.20);
+
+  --accent: #0a84ff;
+  --accent-hover: #409cff;
+  --accent-ink: #64b0ff;
+  --accent-soft: rgba(10, 132, 255, 0.18);
+  --accent-softer: rgba(10, 132, 255, 0.11);
+  --accent-line: rgba(10, 132, 255, 0.34);
+
+  --primary-bg: rgba(10, 132, 255, 0.18);
+  --primary-fg: #64b0ff;
+  --primary-hover: rgba(10, 132, 255, 0.26);
+
+  --switch-on: #30d158;
+  --switch-off: rgba(120, 120, 128, 0.36);
+
+  /* Liquid Glass material tokens (dark) */
+  --glass-chrome: rgba(28, 29, 34, 0.74);
+  --glass-chrome-strong: rgba(34, 35, 41, 0.80);
+  --glass-sidebar: rgba(24, 25, 29, 0.74);
+  --glass-thumb-bg: rgba(255, 255, 255, 0.15);
+  --glass-control: rgba(255, 255, 255, 0.08);
+  --glass-control-hover: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -0.5px 0 rgba(0, 0, 0, 0.35);
+  --glass-rim-refract: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -0.5px 0 rgba(0, 0, 0, 0.42), inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
+  --glass-rim-control: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(255, 255, 255, 0.10);
+  --glass-scroll-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55), inset 0 -0.5px 0 var(--line-2);
+  --glass-scroll-veil: linear-gradient(to bottom, rgba(20, 20, 22, 0.52), transparent);
+  --tahoe-menu-hover-bg: var(--accent);
+  --tahoe-menu-hover-fg: #ffffff;
+  --glass-specular: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 18px 46px -12px rgba(0, 0, 0, 0.56), 0 4px 14px -2px rgba(0, 0, 0, 0.34);
+  --glass-sheet-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 12px 32px -12px rgba(0, 0, 0, 0.48);
+  --tahoe-focus-ring: 0 0 0 3.5px rgba(10, 132, 255, 0.36);
+
+  --fox: #0a84ff;
+  --fox-dot: #0a84ff;
+  --fox-ink: #64b0ff;
+  --fox-soft: rgba(10, 132, 255, 0.18);
+  --fox-selection: rgba(10, 132, 255, 0.28);
+  --edit-ring: #0a84ff;
+
+  --folder-blue: #68a6f8;
+
+  --green: #6fbf8f;
+  --green-live: #3fbf86;
+  --green-soft: #1e2a2d;
+  --green-line: rgba(111, 191, 143, 0.26);
+  --amber: #d9b463;
+  --amber-soft: #272b2d;
+  --amber-line: rgba(217, 180, 99, 0.26);
+  --red: #ea8a7d;
+  --red-soft: #28282f;
+  --red-line: #413539;
+
+  --brand-cut: #0e0e10;
+  --toast-bg: #212124;
+  --toast-fg: #d0d0d0;
+  --toast-action: #a3c6ff;
+  --tooltip-bg: #2c2c30;
+  --tooltip-fg: #f4f4f5;
+  --mask: rgba(0, 0, 0, 0.50);
+  --menu-fill: #212124;
+  --hl-bg: rgba(10, 132, 255, 0.24);
+
+  --k-sheet-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --k-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --k-card-shadow-hover: 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 2px 6px rgba(0, 0, 0, 0.45);
+  --k-seg-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.50);
+  --shadow-pop: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-modal: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 24px 64px -16px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --k-toast-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.40);
+
+  --scroll-thumb: rgba(255, 255, 255, 0.18);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.30);
+}
+
+/* UI Text Size presets (#16) */
+:root[data-ui-size="12"] { --ui-px: 12px; --ui-scale: 0.923; }
+:root[data-ui-size="13"] { --ui-px: 13px; --ui-scale: 1; }
+:root[data-ui-size="14"] { --ui-px: 14px; --ui-scale: 1.077; }
+:root[data-ui-size="15"] { --ui-px: 15px; --ui-scale: 1.154; }
+
+/* OS reduce-motion & explicit app Reduce Motion setting always win */
+:root[data-reduce-motion="always"],
+:root[data-reduce-motion="always"] html[data-theme] {
+  --motion-scale: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  html[data-theme] {
+    --motion-scale: 0 !important;
+  }
+}
