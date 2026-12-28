@@ -275,6 +275,7 @@ class PluginManager:
             self._load_errors = []
 
             loaded_ids: list[str] = []
+            loaded_external_ids: set[str] = set()
             for directory in self.plugin_dirs:
                 if not directory.is_dir():
                     continue
@@ -295,6 +296,11 @@ class PluginManager:
                                 pid = manifest.id
                                 if pid in self._builtin_ids:
                                     raise ValueError(f"External plugin cannot override built-in id '{pid}'")
+                                if pid in loaded_external_ids or pid in self._plugins:
+                                    raise ValueError(
+                                        f"Duplicate external plugin id '{pid}' in {path.name}; "
+                                        "the first plugin with this id remains active"
+                                    )
                                 self._plugins[pid] = SubprocessExternalPlugin(
                                     manifest=manifest,
                                     source_path=str(path),
@@ -306,6 +312,7 @@ class PluginManager:
                                     "execution_mode": "subprocess",
                                 }
                                 loaded_ids.append(pid)
+                                loaded_external_ids.add(pid)
                         else:
                             digest = hashlib.sha1(str(path).encode("utf-8")).hexdigest()[:10]
                             mod_name = f"trajlens_ext_plugin_{digest}_{path.stem}"
@@ -325,6 +332,11 @@ class PluginManager:
                                 pid = manifest.id
                                 if pid in self._builtin_ids:
                                     raise ValueError(f"External plugin cannot override built-in id '{pid}'")
+                                if pid in loaded_external_ids or pid in self._plugins:
+                                    raise ValueError(
+                                        f"Duplicate external plugin id '{pid}' in {path.name}; "
+                                        "the first plugin with this id remains active"
+                                    )
                                 self._plugins[pid] = inst
                                 self._plugin_meta[pid] = {
                                     "builtin": False,
@@ -332,6 +344,7 @@ class PluginManager:
                                     "execution_mode": "in_process",
                                 }
                                 loaded_ids.append(pid)
+                                loaded_external_ids.add(pid)
                     except Exception as exc:
                         self._load_errors.append({"path": str(path), "error": f"{type(exc).__name__}: {exc}"})
 

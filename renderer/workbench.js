@@ -4824,8 +4824,17 @@
     const eff = pluginEffective(p);
     const paused = p.requires_ai && state.plugins.manualOnly;
     const busy = Boolean(state.plugins.busy[p.id]);
-    const label = eff ? L(`停用 ${pluginDisplayName(p)}`, `Disable ${pluginDisplayName(p)}`) : L(`启用 ${pluginDisplayName(p)}`, `Enable ${pluginDisplayName(p)}`);
-    return `<button class="pl-switch ${eff ? "is-on" : ""} ${paused ? "is-paused" : ""} ${busy ? "is-busy" : ""}" type="button" role="switch" aria-checked="${eff}" aria-label="${attr(label)}" data-action="toggle-plugin" data-plugin-id="${attr(p.id)}" ${busy || paused ? "disabled" : ""} title="${paused ? L("纯人工模式已停用所有 AI 插件", "All AI plugins are paused in manual-only mode") : attr(label)}"><i></i></button>`;
+    const label = busy
+      ? L(`${pluginDisplayName(p)}状态切换中`, `${pluginDisplayName(p)} status is changing`)
+      : eff
+      ? L(`停用 ${pluginDisplayName(p)}`, `Disable ${pluginDisplayName(p)}`)
+      : L(`启用 ${pluginDisplayName(p)}`, `Enable ${pluginDisplayName(p)}`);
+    const title = busy
+      ? label
+      : paused
+      ? L("点击启用将退出纯人工模式", "Enable this plugin to leave manual-only mode")
+      : label;
+    return `<button class="pl-switch ${eff ? "is-on" : ""} ${paused ? "is-paused" : ""} ${busy ? "is-busy" : ""}" type="button" role="switch" aria-checked="${eff}" aria-busy="${busy}" aria-label="${attr(label)}" data-action="toggle-plugin" data-plugin-id="${attr(p.id)}" ${busy ? "disabled" : ""} title="${attr(title)}"><i></i></button>`;
   }
   const SLOT_LABELS = {
     dock: "底部提问栏", heatmap: "风险热力图", inspector_tabs: "检查器页签", settings_tabs: "设置页槽位",
@@ -6071,7 +6080,7 @@
   async function togglePlugin(pluginId) {
     const p = pluginById(pluginId);
     if (!p || state.plugins.busy[pluginId]) return;
-    if (p.requires_ai && state.plugins.manualOnly) { showToast("纯人工模式已开启，请先关闭后再启用 AI 插件", "", null, "info"); return; }
+    const settingsHadFocus = Boolean(state.settings.open && document.activeElement && document.activeElement.matches(`[data-action="toggle-plugin"][data-plugin-id="${CSS.escape(pluginId)}"]`));
     const target = !pluginEffective(p);
     state.plugins.busy[pluginId] = true;
     rerenderPluginsSurface();
@@ -6090,8 +6099,13 @@
       if (state.rail === "audit") {
         renderMain({ preserveScroll: true });
         renderInspector();
+        if (state.settings.open) renderSettings();
       } else {
         rerenderPluginsSurface();
+      }
+      if (settingsHadFocus && state.settings.open) {
+        const switchButton = $(`#settingsContent [data-action="toggle-plugin"][data-plugin-id="${CSS.escape(pluginId)}"]`);
+        if (switchButton) switchButton.focus({ preventScroll: true });
       }
     }
   }
@@ -9647,6 +9661,10 @@ class CustomOfflinePlugin(TrajLensPlugin):
   async function boot() {
     hydrateStaticIcons();
     loadPrefs();
+    if (window.innerWidth <= 700) {
+      state.sidebarVisible = false;
+      state.inspectorVisible = false;
+    }
     const urlLang = new URLSearchParams(window.location.search).get("lang");
     if (urlLang === "en" || urlLang === "zh-CN") {
       state.lang = urlLang;

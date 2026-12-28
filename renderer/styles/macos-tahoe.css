@@ -1119,3 +1119,130 @@ html[data-theme="dark"] #queueContextMenu .menu-item.is-danger:focus-visible {
 :root[data-reduce-motion="always"] [data-specular="on"]::before {
   opacity: 0 !important;
 }
+
+@media screen and (max-width: 700px) {
+  .app,
+  .app.is-sidebar-hidden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 55;
+    width: min(280px, calc(100vw - 32px));
+    height: auto;
+    box-shadow: var(--shadow-modal);
+  }
+  .k-resizer.is-sidebar {
+    display: none;
+  }
+  .run-head.is-unified {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 12px !important;
+  }
+  .sheet-head-left,
+  .sheet-head-right {
+    width: 100%;
+    min-width: 0;
+  }
+  .sheet-head-right {
+    justify-content: space-between;
+  }
+  .sheet-title-wrap {
+    min-width: 0;
+  }
+  .ma-pane-head {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 40px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  /* Settings use a stacked sheet on phones so the content keeps a readable width. */
+  #settingsOverlay .settings-modal {
+    flex-direction: column;
+    width: calc(100vw - 20px);
+    height: calc(100vh - 24px);
+    max-height: calc(100vh - 24px);
+  }
+  #settingsOverlay .settings-nav {
+    width: 100%;
+    height: auto;
+    max-height: 214px;
+    padding: 12px 10px 8px;
+    border-right: 0;
+    border-bottom: 0.5px solid var(--line-1);
+    box-shadow: none;
+  }
+  #settingsOverlay .settings-nav-head {
+    padding: 0 2px;
+  }
+  #settingsOverlay .k-settings-title {
+    padding: 0 4px 8px;
+  }
+  #settingsOverlay .k-settings-search {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  #settingsOverlay .settings-nav-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4px;
+    margin: 0;
+    padding: 0 2px 2px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  #settingsOverlay .k-settings-group,
+  #settingsOverlay .k-settings-group + .k-settings-group {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  #settingsOverlay .settings-nav-item {
+    width: calc(50% - 2px);
+    height: 32px;
+    flex: 0 0 calc(50% - 2px);
+    padding: 0 8px;
+  }
+  #settingsOverlay .settings-main {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #settingsOverlay .settings-content {
+    width: 100%;
+    max-width: none;
+    padding: 28px 18px 36px;
+  }
+  #settingsOverlay .k-sg-row,
+  #settingsOverlay .settings-row.plugin-quick-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #settingsOverlay .settings-plugin-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  #settingsOverlay .settings-plugin-actions .btn,
+  #settingsOverlay .settings-plugin-actions .k-btn-soft {
+    flex: 0 1 auto;
+    min-height: 30px;
+  }
+  #settingsOverlay .settings-plugin-actions .pl-switch {
+    margin-left: 2px;
+  }
+  #settingsOverlay .settings-plugin-row-wrap small {
+    white-space: normal;
+  }
+}
